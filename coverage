@@ -1,0 +1,14 @@
+mode: set
+github.com/hudamale/payroll-microservice/internal/payroll/calculator.go:3.66,17.2 4 1
+github.com/hudamale/payroll-microservice/internal/payroll/service.go:9.38,11.2 1 1
+github.com/hudamale/payroll-microservice/internal/payroll/service.go:19.83,32.2 4 1
+github.com/hudamale/payroll-microservice/cmd/server/main.go:12.13,25.2 6 0
+github.com/hudamale/payroll-microservice/pkg/database/mysql.go:10.24,15.16 3 0
+github.com/hudamale/payroll-microservice/pkg/database/mysql.go:15.16,17.3 1 0
+github.com/hudamale/payroll-microservice/pkg/database/mysql.go:19.2,19.34 1 0
+github.com/hudamale/payroll-microservice/pkg/database/mysql.go:19.34,21.3 1 0
+github.com/hudamale/payroll-microservice/pkg/database/mysql.go:23.2,23.11 1 0
+github.com/hudamale/payroll-microservice/api/handlers.go:14.66,16.2 1 1
+github.com/hudamale/payroll-microservice/api/handlers.go:23.76,28.16 3 1
+github.com/hudamale/payroll-microservice/api/handlers.go:28.16,31.3 2 1
+github.com/hudamale/payroll-microservice/api/handlers.go:33.2,36.35 3 1

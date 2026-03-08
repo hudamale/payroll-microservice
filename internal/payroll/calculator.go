@@ -1,17 +1,8 @@
 package payroll
 
-func CalculatePayroll(baseSalary float64, bonus float64) Payroll {
-
-	total := baseSalary + bonus
-
-	tax := total * 0.10
-
-	net := total - tax
-
-	return Payroll{
-		BaseSalary: baseSalary,
-		Bonus:      bonus,
-		Tax:        tax,
-		NetSalary:  net,
-	}
+// Calcula el impuesto y neto a partir de un sueldo bruto
+func CalculatePayroll(grossSalary float64) (tax float64, net float64) {
+	tax = grossSalary * 0.12 // ejemplo: 12% de impuesto
+	net = grossSalary - tax
+	return
 }

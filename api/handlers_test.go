@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -11,12 +12,13 @@ import (
 
 func TestPayrollHandler(t *testing.T) {
 
-	service := payroll.NewService()
+	service := payroll.NewService(nil)
 	handler := NewPayrollHandler(service)
 
 	body := []byte(`{"base_salary":1000,"bonus":200}`)
 
 	req := httptest.NewRequest(http.MethodPost, "/payroll/calculate", bytes.NewBuffer(body))
+	req.Header.Set("Content-Type", "application/json")
 
 	w := httptest.NewRecorder()
 
@@ -25,7 +27,10 @@ func TestPayrollHandler(t *testing.T) {
 	resp := w.Result()
 
 	if resp.StatusCode != http.StatusOK {
-		t.Errorf("expected status 200 got %d", resp.StatusCode)
+		t.Fatalf("expected status 200 got %d", resp.StatusCode)
 	}
 
+	respBody, _ := io.ReadAll(resp.Body)
+
+	t.Log("response:", string(respBody))
 }

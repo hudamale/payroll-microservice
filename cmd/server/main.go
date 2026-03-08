@@ -6,15 +6,17 @@ import (
 
 	"github.com/hudamale/payroll-microservice/api"
 	"github.com/hudamale/payroll-microservice/internal/payroll"
+	"github.com/hudamale/payroll-microservice/pkg/database"
 )
 
 func main() {
 
-	service := payroll.NewService()
+	db := database.Connect()
 
+	service := payroll.NewService(db)
 	handler := api.NewPayrollHandler(service)
 
-	http.HandleFunc("/payroll/calculate", handler.Calculate)
+	api.RegisterRoutes(handler)
 
 	log.Println("Server running on :8080")
 

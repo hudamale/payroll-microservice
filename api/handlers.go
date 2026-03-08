@@ -1,8 +1,10 @@
 package api
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"github.com/hudamale/payroll-microservice/internal/payroll"
 )
@@ -26,7 +28,7 @@ func (h *PayrollHandler) Calculate(w http.ResponseWriter, r *http.Request) {
 
 	err := json.NewDecoder(r.Body).Decode(&req)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		http.Error(w, "invalid json", http.StatusBadRequest)
 		return
 	}
 
@@ -34,4 +36,78 @@ func (h *PayrollHandler) Calculate(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(result)
+}
+
+func (h *PayrollHandler) CreatePayroll(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		EmployeeID int     `json:"employee_id"`
+		Gross      float64 `json:"gross_salary"`
+		Period     string  `json:"period"` // ejemplo: "2026-03-01"
+	}
+
+	err := json.NewDecoder(r.Body).Decode(&req)
+	if err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return
+	}
+
+	payroll, err := h.service.Create(req.EmployeeID, req.Gross, req.Period)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(payroll)
+}
+
+func (h *PayrollHandler) ListPayrolls(w http.ResponseWriter, r *http.Request) {
+
+	payrolls, err := h.service.List()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(payrolls)
+}
+
+func (h *PayrollHandler) GetPayroll(w http.ResponseWriter, r *http.Request) {
+
+	idStr := r.URL.Query().Get("id")
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+
+	payroll, err := h.service.Get(id) // ahora Get devuelve (*Payroll, error)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			http.Error(w, "payroll not found", http.StatusNotFound)
+		} else {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+		}
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(payroll)
+}
+
+func (h *PayrollHandler) DeletePayroll(w http.ResponseWriter, r *http.Request) {
+	idStr := r.URL.Query().Get("id")
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+
+	if err := h.service.Delete(id); err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
